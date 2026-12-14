@@ -1,0 +1,57 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Halite Forge API",
+    "description": "Forge's own API, for its web and phone apps.",
+    "license": {
+      "name": "MIT",
+      "identifier": "MIT"
+    },
+    "version": "1"
+  },
+  "servers": [
+    {
+      "url": "/api/forge/v1"
+    }
+  ],
+  "paths": {},
+  "components": {
+    "schemas": {
+      "Problem": {
+        "type": "object",
+        "description": "An error (RFC 9457).",
+        "required": [
+          "type",
+          "title",
+          "status",
+          "detail",
+          "code"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "What went wrong, for programs (e.g. `not_found`)."
+          },
+          "detail": {
+            "type": "string",
+            "description": "What went wrong, as a sentence."
+          },
+          "status": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The HTTP status.",
+            "minimum": 0
+          },
+          "title": {
+            "type": "string",
+            "description": "The HTTP status's name."
+          },
+          "type": {
+            "type": "string",
+            "description": "Always `about:blank`."
+          }
+        }
+      }
+    }
+  }
+}
