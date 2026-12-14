@@ -23,4 +23,9 @@ fn the_document_is_forge_s_own_api() {
     let doc: serde_json::Value = serde_json::from_str(&halite_forge::api::openapi_json()).unwrap();
     assert_eq!(doc["servers"][0]["url"], "/api/forge/v1");
     assert!(doc["components"]["schemas"]["Problem"].is_object());
+    for path in ["/compatibility", "/compatibility/{target}"] {
+        assert!(doc["paths"][path]["get"].is_object(), "{path}");
+    }
+    let statuses = &doc["components"]["schemas"]["Status"]["enum"];
+    assert_eq!(statuses.as_array().map(Vec::len), Some(4), "{statuses}");
 }

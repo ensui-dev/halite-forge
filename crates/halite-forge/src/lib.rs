@@ -8,8 +8,12 @@
 //! The requirements are in docs-halite, `forge/01-requirements.md`.
 
 pub mod api;
+pub mod compat;
 pub mod config;
 pub mod db;
+pub mod gitea;
+
+use std::sync::Arc;
 
 use axum::Router;
 use halite_core::About;
@@ -25,5 +29,7 @@ pub struct AppState {
 
 /// Every route the server answers.
 pub fn router(state: AppState) -> Router {
-    api::router().with_state(state)
+    let (gitea, mounted) = gitea::router().finish();
+    let report = Arc::new(compat::Report::new(&mounted));
+    api::router(report).nest("/api/v1", gitea).with_state(state)
 }
