@@ -44,7 +44,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # v1
         with:
           toolchain: 1.100.1
-      # cargo-deny runs on the runner itself (not in the action's container) so it sees the git credentials above.
+      # cargo-deny installed on the runner itself, at a pinned version.
       - uses: taiki-e/install-action@cfdb7ed4ccc7c7dce37759eae89dc5674b469b39 # v2.90.3
         with:
           tool: cargo-deny@0.22.2
