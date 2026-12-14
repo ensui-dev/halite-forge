@@ -7,8 +7,10 @@ from the major Git hosts, and a package registry.
 Part of [Halite](https://github.com/ensui-dev/docs-halite) (MIT). The requirements, design and
 roadmap live in docs-halite under `forge/`.
 
-Work has just started: so far the server reads its configuration, connects to its database and
-serves its health check at `/healthz`. Forge's own API will be at `/api/forge/v1`, described by
+Work has just started: so far the server reads its configuration, connects to its database,
+serves its health check at `/healthz`, and reports its compatibility with other Git hosts at
+`/api/forge/v1/compatibility`, measured from what it actually serves (D147; see
+`crates/halite-forge/src/compat.rs`). Forge's own API will be at `/api/forge/v1`, described by
 `web/lib/api/openapi.json`, and the Gitea-compatible API at `/api/v1` (decision D135).
 
 ## Build and check

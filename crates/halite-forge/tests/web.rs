@@ -1,4 +1,5 @@
-//! The HTTP surface: the health check and the answer for unknown addresses.
+//! The HTTP surface: the health check, the compatibility report and the answer for unknown
+//! addresses.
 
 use axum::body::Body;
 use axum::http::{Request, StatusCode, header};
@@ -44,4 +45,28 @@ async fn an_unknown_address_is_a_problem_document() {
         assert_eq!(body["status"], 404, "{path}");
         assert_eq!(body["type"], "about:blank", "{path}");
     }
+}
+
+#[tokio::test]
+async fn the_compatibility_report_is_public_and_lists_every_target() {
+    let db = TestDb::new().await;
+    let state = || AppState { pool: db.pool.clone(), about: ABOUT };
+    let (status, headers, body) = get(state(), "/api/forge/v1/compatibility").await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(headers[header::CACHE_CONTROL], "public, max-age=300");
+    let ids: Vec<&str> = body.as_array().unwrap().iter().map(|t| t["id"].as_str().unwrap()).collect();
+    assert_eq!(ids, ["gitea-api", "forgejo-api"]);
+    assert_eq!(body[0]["area"], "git_host_api");
+    assert_eq!(body[0]["status"], "not_yet");
+    assert!(body[0]["total"].as_u64().unwrap() > 100);
+
+    let (status, _, body) = get(state(), "/api/forge/v1/compatibility/gitea-api").await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(body["id"], "gitea-api");
+    assert_eq!(body["missing_operations"].as_array().unwrap().len() as u64, body["total"].as_u64().unwrap());
+
+    let (status, headers, body) = get(state(), "/api/forge/v1/compatibility/nope").await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+    assert_eq!(headers[header::CONTENT_TYPE], "application/problem+json");
+    assert_eq!(body["code"], "not_found");
 }

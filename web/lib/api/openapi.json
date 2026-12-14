@@ -14,9 +14,100 @@
       "url": "/api/forge/v1"
     }
   ],
-  "paths": {},
+  "paths": {
+    "/compatibility": {
+      "get": {
+        "tags": [],
+        "summary": "Every other Git host interface Forge measures itself against, in short.",
+        "operationId": "compatibility",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TargetSummary"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/compatibility/{target}": {
+      "get": {
+        "tags": [],
+        "summary": "One interface in full: which operations Forge implements, and which it doesn't yet.",
+        "operationId": "compatibility_target",
+        "parameters": [
+          {
+            "name": "target",
+            "in": "path",
+            "description": "The interface, e.g. `gitea-api`.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TargetDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "There's no such interface.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
   "components": {
     "schemas": {
+      "Area": {
+        "type": "string",
+        "description": "The kind of interface a target is.",
+        "enum": [
+          "git_host_api",
+          "runner",
+          "workflow_format",
+          "package_registry",
+          "import_export",
+          "mirror"
+        ]
+      },
+      "Operation": {
+        "type": "object",
+        "description": "One HTTP operation: a method and a path in the spec's form (`/repos/{owner}/{repo}`).",
+        "required": [
+          "method",
+          "path"
+        ],
+        "properties": {
+          "method": {
+            "type": "string",
+            "description": "The HTTP method, upper case."
+          },
+          "path": {
+            "type": "string",
+            "description": "The path, relative to the API's base, with `{name}` parameters."
+          }
+        }
+      },
       "Problem": {
         "type": "object",
         "description": "An error (RFC 9457).",
@@ -49,6 +140,99 @@
           "type": {
             "type": "string",
             "description": "Always `about:blank`."
+          }
+        }
+      },
+      "Status": {
+        "type": "string",
+        "description": "How far Forge implements a target.",
+        "enum": [
+          "supported",
+          "partial",
+          "untested",
+          "not_yet"
+        ]
+      },
+      "TargetDetail": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/TargetSummary",
+            "description": "The summary."
+          },
+          {
+            "type": "object",
+            "required": [
+              "implemented_operations",
+              "missing_operations"
+            ],
+            "properties": {
+              "implemented_operations": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Operation"
+                },
+                "description": "The operations Forge implements."
+              },
+              "missing_operations": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Operation"
+                },
+                "description": "The operations Forge doesn't implement yet."
+              }
+            }
+          }
+        ],
+        "description": "One target's compatibility in full."
+      },
+      "TargetSummary": {
+        "type": "object",
+        "description": "One target's compatibility in short.",
+        "required": [
+          "id",
+          "name",
+          "area",
+          "version",
+          "status",
+          "implemented",
+          "verified",
+          "total"
+        ],
+        "properties": {
+          "area": {
+            "$ref": "#/components/schemas/Area",
+            "description": "What kind of interface it is."
+          },
+          "id": {
+            "type": "string",
+            "description": "Stable identifier, e.g. `gitea-api`."
+          },
+          "implemented": {
+            "type": "integer",
+            "description": "Operations of the target that Forge implements.",
+            "minimum": 0
+          },
+          "name": {
+            "type": "string",
+            "description": "Display name."
+          },
+          "status": {
+            "$ref": "#/components/schemas/Status",
+            "description": "How far it's implemented."
+          },
+          "total": {
+            "type": "integer",
+            "description": "All operations of the target.",
+            "minimum": 0
+          },
+          "verified": {
+            "type": "integer",
+            "description": "Implemented operations that conformance runs with real clients have verified.",
+            "minimum": 0
+          },
+          "version": {
+            "type": "string",
+            "description": "The upstream version measured against."
           }
         }
       }
