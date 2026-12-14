@@ -7,7 +7,33 @@ from the major Git hosts, and a package registry.
 Part of [Halite](https://github.com/ensui-dev/docs-halite) (MIT). The requirements, design and
 roadmap live in docs-halite under `forge/`.
 
-Work has just started: this repository holds no code yet.
+Work has just started: so far the server reads its configuration, connects to its database and
+serves its health check at `/healthz`. Forge's own API will be at `/api/forge/v1`, described by
+`web/lib/api/openapi.json`, and the Gitea-compatible API at `/api/v1` (decision D135).
+
+## Build and check
+
+```sh
+cargo clippy --workspace --all-targets --locked -- -D warnings
+cargo test --workspace --locked
+cargo deny --locked check advisories bans licenses sources
+```
+
+Rust 1.100.1 (pinned in `rust-toolchain.toml`). The shared crates come from
+[halite-common](https://github.com/ensui-dev/halite-common). The tests start their own
+throwaway PostgreSQL (`halite_db::testing`).
+
+## Run locally
+
+```sh
+cat > /tmp/halite-forge.toml <<'TOML'
+database_url = "postgres:///halite_forge?host=/tmp"
+[web]
+listen = "127.0.0.1:8082"
+public_url = "http://localhost:8082"
+TOML
+cargo run -p halite-forge -- serve --config /tmp/halite-forge.toml
+```
 
 ## AI usage
 
